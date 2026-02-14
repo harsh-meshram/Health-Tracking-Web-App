@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Tracking App - Monitor Your Wellness</title>
+    <meta name="description"
+        content="Track your health metrics including BMI, BMR, heart rate, blood pressure, and more with our comprehensive health tracking application.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+</head>
+
+<body>
+    <!-- Background Animation -->
+    <div class="animated-background">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+    </div>
+
+    <!-- User Account Header (Fixed Top Right) -->
+    <div id="userHeader" class="user-header-topright" style="display: none;">
+        <div class="user-account-display">
+            <img id="userPhoto" class="user-avatar" src="" alt="User">
+            <span id="userNameDisplay" class="user-name-text"></span>
+        </div>
+        <button id="signOutBtn" class="btn-signout">Sign Out</button>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+
+        <!-- ========================================
+             PAGE 0: LOGIN / AUTHENTICATION
+             ======================================== -->
+        <section id="page0" class="page active">
+            <div class="card auth-card">
+                <div class="card-header">
+                    <h1>🏥 Health Tracking App</h1>
+                    <p class="subtitle">Track your wellness journey with comprehensive health monitoring</p>
+                </div>
+
+                <div class="auth-content">
+                    <div class="auth-icon">🔐</div>
+                    <h2>Sign In to Continue</h2>
+                    <p>Securely access your health data with Google Sign-In</p>
+
+                    <button id="googleSignInBtn" class="btn btn-primary btn-large">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path
+                                d="M19.6 10.227c0-.709-.064-1.39-.182-2.045H10v3.868h5.382a4.6 4.6 0 01-1.996 3.018v2.51h3.232c1.891-1.742 2.982-4.305 2.982-7.35z"
+                                fill="#4285F4" />
+                            <path
+                                d="M10 20c2.7 0 4.964-.895 6.618-2.423l-3.232-2.509c-.895.6-2.04.955-3.386.955-2.605 0-4.81-1.76-5.595-4.123H1.064v2.59A9.996 9.996 0 0010 20z"
+                                fill="#34A853" />
+                            <path
+                                d="M4.405 11.9c-.2-.6-.314-1.24-.314-1.9 0-.66.114-1.3.314-1.9V5.51H1.064A9.996 9.996 0 000 10c0 1.614.386 3.14 1.064 4.49l3.34-2.59z"
+                                fill="#FBBC05" />
+                            <path
+                                d="M10 3.977c1.468 0 2.786.505 3.823 1.496l2.868-2.868C14.959.99 12.695 0 10 0 6.09 0 2.71 2.24 1.064 5.51l3.34 2.59C5.19 5.736 7.395 3.977 10 3.977z"
+                                fill="#EA4335" />
+                        </svg>
+                        Sign in with Google
+                    </button>
+
+                    <div class="auth-features">
+                        <div class="auth-feature">
+                            <span class="feature-icon">✅</span>
+                            <span>Secure & Private</span>
+                        </div>
+                        <div class="auth-feature">
+                            <span class="feature-icon">📊</span>
+                            <span>Track Progress</span>
+                        </div>
+                        <div class="auth-feature">
+                            <span class="feature-icon">💾</span>
+                            <span>Cloud Backup</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================
+             PAGE 1: USER INFORMATION INPUT
+             ======================================== -->
+        <section id="page1" class="page">
+            <div class="card">
+                <div class="card-header">
+                    <h1>🏥 Health Tracking App</h1>
+                    <p class="subtitle">Let's start your wellness journey</p>
+                </div>
+
+                <!-- Profile Status Indicator -->
+                <div id="profileStatus" class="profile-status"></div>
+
+                <form id="userInfoForm" class="form">
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="name">
+                                <span class="label-icon">👤</span>
+                                Full Name
+                            </label>
+                            <input type="text" id="name" name="name" placeholder="Enter your full name" required
+                                autocomplete="name">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="gender">
+                                <span class="label-icon">⚧</span>
+                                Gender
+                            </label>
+                            <select id="gender" name="gender" required>
+                                <option value="" disabled selected>Select gender</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="dateOfBirth">
+                                <span class="label-icon">🎂</span>
+                                Date of Birth
+                            </label>
+                            <input type="date" id="dateOfBirth" name="dateOfBirth" required max='2026-02-12'>
+                            <small class="help-text">Used to calculate your current age and BMR accurately</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="weight">
+                                <span class="label-icon">⚖️</span>
+                                Weight (kg)
+                            </label>
+                            <input type="number" id="weight" name="weight" placeholder="Kilograms" min="20" max="300"
+                                step="0.1" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="height">
+                                <span class="label-icon">📏</span>
+                                Height (cm)
+                            </label>
+                            <input type="number" id="height" name="height" placeholder="Centimeters" min="50" max="250"
+                                step="0.1" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="activityLevel">
+                                <span class="label-icon">🏃</span>
+                                Activity Level
+                            </label>
+                            <select id="activityLevel" name="activityLevel" required>
+                                <option value="" disabled selected>Select activity level</option>
+                                <option value="1.2">Sedentary (little or no exercise)</option>
+                                <option value="1.375">Lightly Active (1-3 days/week)</option>
+                                <option value="1.55">Moderately Active (3-5 days/week)</option>
+                                <option value="1.725">Very Active (6-7 days/week)</option>
+                                <option value="1.9">Extra Active (very hard exercise + physical job)</option>
+                            </select>
+                            <small class="help-text">Used to calculate daily calorie needs</small>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Calculate & Continue
+                        <span class="btn-icon">→</span>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ========================================
+             PAGE 2: BMI/BMR CALCULATION DISPLAY
+             ======================================== -->
+        <section id="page2" class="page">
+            <div class="card">
+                <div class="calculation-display">
+                    <h2 class="page-title">📊 Your Health Metrics</h2>
+
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-icon">📈</div>
+                            <div class="metric-label">Body Mass Index</div>
+                            <div class="metric-value" id="bmiDisplay">--</div>
+                            <div class="metric-unit">BMI</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-icon">🔥</div>
+                            <div class="metric-label">Basal Metabolic Rate</div>
+                            <div class="metric-value" id="bmrDisplay">--</div>
+                            <div class="metric-unit">kcal/day</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-icon">⚡</div>
+                            <div class="metric-label">Total Daily Energy Expenditure</div>
+                            <div class="metric-value" id="tdeeDisplay">--</div>
+                            <div class="metric-unit">kcal/day</div>
+                        </div>
+                    </div>
+
+                    <div class="loading-bar">
+                        <div class="loading-progress"></div>
+                    </div>
+
+                    <p class="auto-redirect-text">Redirecting in <span id="countdown">3</span> seconds...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================
+             PAGE 2.1: BODY COMPOSITION
+             ======================================== -->
+        <section id="page2_1" class="page">
+            <div class="card">
+                <div class="card-header">
+                    <h2>💪 Body Composition</h2>
+                    <p class="subtitle">Optional - Track your body composition metrics</p>
+                </div>
+
+                <form id="bodyCompositionForm" class="form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="bodyFat">
+                                <span class="label-icon">📊</span>
+                                Body Fat Percentage
+                            </label>
+                            <input type="number" id="bodyFat" name="bodyFat" placeholder="% (e.g., 18.5)" min="3"
+                                max="60" step="0.1">
+                            <small class="help-text">Healthy range: Men 10-20%, Women 18-28%</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="muscleMass">
+                                <span class="label-icon">💪</span>
+                                Muscle Mass Percentage
+                            </label>
+                            <input type="number" id="muscleMass" name="muscleMass" placeholder="% (e.g., 42.0)" min="20"
+                                max="80" step="0.1">
+                            <small class="help-text">Healthy range: Men 38-54%, Women 28-39%</small>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" class="btn btn-secondary" id="skipBodyCompositionBtn">
+                            Skip for Now
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            Continue
+                            <span class="btn-icon">→</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ========================================
+             PAGE 2.2: NUTRITION AND CONSUMPTIONS
+             ======================================== -->
+        <section id="page2_2" class="page">
+            <div class="card">
+                <div class="card-header">
+                    <h2>🍎 Nutrition and Consumptions</h2>
+                    <p class="subtitle">Optional - Track your daily nutrition intake</p>
+                </div>
+
+                <form id="nutritionForm" class="form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="calorieIntake">
+                                <span class="label-icon">🔥</span>
+                                Calorie Intake
+                            </label>
+                            <input type="number" id="calorieIntake" name="calorieIntake" placeholder="kcal (e.g., 2000)"
+                                min="500" max="10000" step="1">
+                            <small class="help-text">Recommended: 2000-2500 kcal/day</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="proteinIntake">
+                                <span class="label-icon">🥩</span>
+                                Protein
+                            </label>
+                            <input type="number" id="proteinIntake" name="proteinIntake" placeholder="g (e.g., 60)"
+                                min="0" max="500" step="0.1">
+                            <small class="help-text">Recommended: 0.8-1g per kg body weight</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="carbsIntake">
+                                <span class="label-icon">🍞</span>
+                                Carbohydrates
+                            </label>
+                            <input type="number" id="carbsIntake" name="carbsIntake" placeholder="g (e.g., 250)" min="0"
+                                max="1000" step="0.1">
+                            <small class="help-text">Recommended: 45-65% of daily calories</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fatsIntake">
+                                <span class="label-icon">🥑</span>
+                                Fats
+                            </label>
+                            <input type="number" id="fatsIntake" name="fatsIntake" placeholder="g (e.g., 65)" min="0"
+                                max="500" step="0.1">
+                            <small class="help-text">Recommended: 20-35% of daily calories</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="waterIntake">
+                                <span class="label-icon">💧</span>
+                                Water Intake
+                            </label>
+                            <input type="number" id="waterIntake" name="waterIntake" placeholder="L (e.g., 2.5)" min="0"
+                                max="20" step="0.1">
+                            <small class="help-text">Recommended: 2-3 liters/day</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="sugarIntake">
+                                <span class="label-icon">🍬</span>
+                                Sugar Intake
+                            </label>
+                            <input type="number" id="sugarIntake" name="sugarIntake" placeholder="g (e.g., 25)" min="0"
+                                max="500" step="0.1">
+                            <small class="help-text">Recommended: Less than 25g/day</small>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" class="btn btn-secondary" id="skipNutritionBtn">
+                            Skip for Now
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            Continue
+                            <span class="btn-icon">→</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ========================================
+             PAGE 3: OPTIONAL HEALTH METRICS
+             ======================================== -->
+        <section id="page3" class="page">
+            <div class="card">
+                <div class="card-header">
+                    <h2>💉 Additional Health Metrics</h2>
+                    <p class="subtitle">Optional - Track your vital signs</p>
+                </div>
+
+                <form id="healthMetricsForm" class="form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="heartRate">
+                                <span class="label-icon">❤️</span>
+                                Heart Rate
+                            </label>
+                            <input type="number" id="heartRate" name="heartRate" placeholder="bpm (e.g., 72)" min="40"
+                                max="200">
+                            <small class="help-text">Normal: 60-100 bpm</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="bloodPressure">
+                                <span class="label-icon">💓</span>
+                                Blood Pressure
+                            </label>
+                            <input type="text" id="bloodPressure" name="bloodPressure"
+                                placeholder="Systolic/Diastolic (e.g., 120/80)" pattern="^\d{2,3}/\d{2,3}$">
+                            <small class="help-text">Normal: 120/80 mmHg</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="bloodGlucose">
+                                <span class="label-icon">🩸</span>
+                                Blood Glucose
+                            </label>
+                            <input type="number" id="bloodGlucose" name="bloodGlucose" placeholder="mg/dL (e.g., 90)"
+                                min="50" max="400">
+                            <small class="help-text">Normal (fasting): 70-100 mg/dL</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="oxygenSaturation">
+                                <span class="label-icon">🫁</span>
+                                Oxygen Saturation
+                            </label>
+                            <input type="number" id="oxygenSaturation" name="oxygenSaturation"
+                                placeholder="% (e.g., 98)" min="70" max="100">
+                            <small class="help-text">Normal: 95-100%</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="bodyTemperature">
+                                <span class="label-icon">🌡️</span>
+                                Body Temperature
+                            </label>
+                            <input type="number" id="bodyTemperature" name="bodyTemperature"
+                                placeholder="°F (e.g., 98.6)" min="95" max="105" step="0.1">
+                            <small class="help-text">Normal: 97-99°F (36.1-37.2°C)</small>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" class="btn btn-secondary" id="skipBtn">
+                            Skip for Now
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            Generate Report
+                            <span class="btn-icon">→</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ========================================
+             PAGE 4: COMPREHENSIVE HEALTH REPORT
+             ======================================== -->
+        <section id="page4" class="page">
+            <div class="card report-card">
+                <div class="card-header">
+                    <h2>📋 Your Health Report</h2>
+                    <p class="subtitle">Comprehensive wellness analysis</p>
+                </div>
+
+                <div class="report-content">
+                    <!-- User Info Summary -->
+                    <div class="report-section">
+                        <h3 class="section-title">👤 Personal Information</h3>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">Name:</span>
+                                <span class="info-value" id="reportName">--</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Gender:</span>
+                                <span class="info-value" id="reportGender">--</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Age:</span>
+                                <span class="info-value" id="reportAge">--</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Weight:</span>
+                                <span class="info-value" id="reportWeight">--</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Height:</span>
+                                <span class="info-value" id="reportHeight">--</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Activity Level:</span>
+                                <span class="info-value" id="reportActivityLevel">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BMI & BMR Results -->
+                    <div class="report-section">
+                        <h3 class="section-title">📊 Body Composition Analysis</h3>
+
+                        <div class="analysis-cards">
+                            <div class="analysis-card">
+                                <div class="analysis-header">
+                                    <span class="analysis-icon">📈</span>
+                                    <span class="analysis-title">Body Mass Index (BMI)</span>
+                                </div>
+                                <div class="analysis-value" id="reportBMI">--</div>
+                                <div class="analysis-category" id="reportBMICategory">
+                                    <span class="category-badge">--</span>
+                                </div>
+                                <div class="analysis-description" id="bmiDescription">
+                                    BMI is a measure of body fat based on height and weight.
+                                </div>
+                            </div>
+
+                            <div class="analysis-card">
+                                <div class="analysis-header">
+                                    <span class="analysis-icon">🔥</span>
+                                    <span class="analysis-title">Basal Metabolic Rate (BMR)</span>
+                                </div>
+                                <div class="analysis-value" id="reportBMR">--</div>
+                                <div class="analysis-category">
+                                    <span class="bmr-label">kcal/day</span>
+                                </div>
+                                <div class="analysis-description">
+                                    Calories your body needs at rest to maintain basic functions.
+                                </div>
+                            </div>
+
+                            <div class="analysis-card">
+                                <div class="analysis-header">
+                                    <span class="analysis-icon">⚡</span>
+                                    <span class="analysis-title">Total Daily Energy Expenditure (TDEE)</span>
+                                </div>
+                                <div class="analysis-value" id="reportTDEE">--</div>
+                                <div class="analysis-category">
+                                    <span class="bmr-label">kcal/day</span>
+                                </div>
+                                <div class="analysis-description">
+                                    Total calories needed daily based on your activity level.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Body Composition -->
+                    <div class="report-section" id="bodyCompositionSection">
+                        <h3 class="section-title">💪 Body Composition</h3>
+
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">Body Fat:</span>
+                                <span class="info-value" id="reportBodyFat">--</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Muscle Mass:</span>
+                                <span class="info-value" id="reportMuscleMass">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nutrition and Consumptions -->
+                    <div class="report-section" id="nutritionSection">
+                        <h3 class="section-title">🍎 Nutrition and Consumptions</h3>
+
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">Calorie Intake:</span>
+                                <span class="info-value" id="reportCalorieIntake">--</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Protein:</span>
+                                <span class="info-value" id="reportProteinIntake">--</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Carbohydrates:</span>
+                                <span class="info-value" id="reportCarbsIntake">--</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Fats:</span>
+                                <span class="info-value" id="reportFatsIntake">--</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Water Intake:</span>
+                                <span class="info-value" id="reportWaterIntake">--</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Sugar Intake:</span>
+                                <span class="info-value" id="reportSugarIntake">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Vital Signs -->
+                    <div class="report-section">
+                        <h3 class="section-title">💉 Vital Signs</h3>
+
+                        <div class="vitals-grid">
+                            <div class="vital-item">
+                                <div class="vital-icon">❤️</div>
+                                <div class="vital-info">
+                                    <div class="vital-label">Heart Rate</div>
+                                    <div class="vital-value" id="reportHeartRate">--</div>
+                                </div>
+                            </div>
+
+                            <div class="vital-item">
+                                <div class="vital-icon">💓</div>
+                                <div class="vital-info">
+                                    <div class="vital-label">Blood Pressure</div>
+                                    <div class="vital-value" id="reportBloodPressure">--</div>
+                                </div>
+                            </div>
+
+                            <div class="vital-item">
+                                <div class="vital-icon">🩸</div>
+                                <div class="vital-info">
+                                    <div class="vital-label">Blood Glucose</div>
+                                    <div class="vital-value" id="reportBloodGlucose">--</div>
+                                </div>
+                            </div>
+
+                            <div class="vital-item">
+                                <div class="vital-icon">🫁</div>
+                                <div class="vital-info">
+                                    <div class="vital-label">Oxygen Saturation</div>
+                                    <div class="vital-value" id="reportOxygenSaturation">--</div>
+                                </div>
+                            </div>
+
+                            <div class="vital-item">
+                                <div class="vital-icon">🌡️</div>
+                                <div class="vital-info">
+                                    <div class="vital-label">Body Temperature</div>
+                                    <div class="vital-value" id="reportBodyTemperature">--</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="report-actions">
+                        <button class="btn btn-secondary" id="newEntryBtn">
+                            Start New Assessment
+                        </button>
+                        <button class="btn btn-primary" id="viewDashboardBtn">
+                            📊 View Dashboard
+                        </button>
+                        <button class="btn btn-primary" id="viewAchievementsBtn">
+                            🏆 Achievements
+                        </button>
+                        <button class="btn btn-primary" id="saveReportBtn">
+                            💾 Save Report
+                        </button>
+                    </div>
+
+                    <!-- Save Status Message -->
+                    <div class="save-status" id="saveStatus"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================
+             PAGE 5: DASHBOARD
+             ======================================== -->
+        <section id="page5" class="page">
+            <div class="card">
+                <h2 class="page-title">📊 Health Dashboard</h2>
+                <p class="page-subtitle">Track your progress over time</p>
+
+                <!-- Back Navigation -->
+                <button class="btn btn-secondary" id="backFromDashboardBtn" style="margin-bottom: 2rem;">
+                    ← Back to Report
+                </button>
+
+
+                <!-- Chart Container -->
+                <div class="dashboard-section">
+                    <h3 class="section-title">Weight & BMI Trends</h3>
+                    <div class="chart-container">
+                        <canvas id="healthChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Historical Data Table -->
+                <div class="dashboard-section">
+                    <h3 class="section-title">Historical Records</h3>
+                    <div class="table-container">
+                        <table class="data-table" id="historyTable">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Name</th>
+                                    <th>Gender</th>
+                                    <th>Age</th>
+                                    <th>Height (cm)</th>
+                                    <th>Weight (kg)</th>
+                                    <th>BMI</th>
+                                    <th>BMR (kcal/day)</th>
+                                    <th>TDEE (kcal/day)</th>
+                                    <th>Category</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody">
+                                <!-- Data will be inserted here dynamically -->
+                            </tbody>
+                        </table>
+                        <div id="noDataMessage" class="no-data" style="display: none;">
+                            <p>📭 No historical data found. Save some assessments to see your progress!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================
+             PAGE 6: ACHIEVEMENTS
+             ======================================== -->
+        <section id="page6" class="page">
+            <div class="card">
+                <div class="card-header">
+                    <h2>🏆 Achievements</h2>
+                    <p class="subtitle">Track your milestones and unlock rewards</p>
+                </div>
+
+                <!-- Stats Summary -->
+                <div class="achievements-stats">
+                    <div class="stat-item">
+                        <div class="stat-icon">🔥</div>
+                        <div class="stat-info">
+                            <div class="stat-label">Current Streak</div>
+                            <div class="stat-value" id="currentStreakDisplay">0 days</div>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-info">
+                            <div class="stat-label">Total Entries</div>
+                            <div class="stat-value" id="totalEntriesDisplay">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon">🏆</div>
+                        <div class="stat-info">
+                            <div class="stat-label">Achievements</div>
+                            <div class="stat-value" id="unlockedCountDisplay">0 / 10</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Achievements Grid -->
+                <div id="achievementsGrid" class="achievements-grid">
+                    <!-- Achievement cards will be dynamically inserted here -->
+                </div>
+
+                <!-- Back Navigation -->
+                <div class="button-group" style="margin-top: 2rem;">
+                    <button class="btn btn-secondary" id="backFromAchievementsBtn">
+                        ← Back to Dashboard
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ========================================
+         ACHIEVEMENT NOTIFICATION MODAL
+         ======================================== -->
+    <div id="achievementModal" class="achievement-modal">
+        <div class="achievement-modal-content">
+            <button class="achievement-modal-close" onclick="closeAchievementNotification()">×</button>
+            <div class="achievement-modal-header">
+                <div class="achievement-modal-icon" id="achievementIcon">🏆</div>
+                <h2 class="achievement-modal-title">Achievement Unlocked!</h2>
+            </div>
+            <div class="achievement-modal-body">
+                <h3 id="achievementName">Achievement Name</h3>
+                <p id="achievementDescription">Achievement description</p>
+                <div id="achievementTier" class="achievement-tier">Tier 1</div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Firebase Configuration -->
+    <script src="firebase-config.js"></script>
+
+    <!-- Authentication Script -->
+    <script src="auth.js"></script>
+
+    <!-- User Profile Management -->
+    <script src="user-profile.js"></script>
+
+    <!-- Achievements System -->
+    <script src="achievements.js"></script>
+
+    <!-- Main Application Script -->
+    <script src="app.js"></script>
+
+    <!-- Dashboard Script -->
+    <script src="dashboard.js"></script>
+</body>
+
+</html>
